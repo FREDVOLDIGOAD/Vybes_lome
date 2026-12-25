@@ -41,7 +41,7 @@ export default function Home() {
         if (!Array.isArray(data)) throw new Error("Les données d’activités reçues sont invalides.");
         setActivities(data as Activity[]);
       } catch {
-        setToast("Impossible de charger les activités depuis PostgreSQL.");
+        // Suppression du setToast pour éviter la pop-up bloquante
       } finally {
         setActivitiesLoaded(true);
       }
