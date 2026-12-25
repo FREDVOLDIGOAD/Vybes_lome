@@ -28,6 +28,8 @@ export default function Home() {
   const { joinedActivityIds: joined, setJoinedActivityIds: setJoined } = useVisitorPresence();
   const [toast, setToast] = useState("");
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState<string[]>([]);
   const [showMap, setShowMap] = useState(true);
   const [userPosition, setUserPosition] = useState<[number, number] | null>(null);
   const [gpsMessage, setGpsMessage] = useState("Lomé, Togo · carte des ambiances");
@@ -39,7 +41,20 @@ export default function Home() {
         if (!response.ok) throw new Error("Impossible de charger les activités.");
         const data: unknown = await response.json();
         if (!Array.isArray(data)) throw new Error("Les données d’activités reçues sont invalides.");
-        setActivities(data as Activity[]);
+        const newActivities = data as Activity[];
+        setActivities(prev => {
+          if (prev.length && newActivities.length > prev.length) {
+            const prevIds = new Set(prev.map(a => a.id));
+            const justAdded = newActivities.filter(a => !prevIds.has(a.id));
+            if (justAdded.length > 0) {
+              const names = justAdded.map(a => a.title).slice(0, 3).join(", ");
+              setToast(`🔥 Nouvelle activité${justAdded.length > 1 ? "s" : ""} : ${names}${justAdded.length > 3 ? "…" : ""}`);
+              window.setTimeout(() => setToast(""), 4000);
+              setNotifications(prevN => [`🔥 Nouvelle activité : ${names}`, ...prevN].slice(0, 10));
+            }
+          }
+          return newActivities;
+        });
       } catch {
         // Silencieux
       } finally {
@@ -98,7 +113,7 @@ export default function Home() {
         <nav className="nav-links">
           <a className="nav-active" href="#explore">Explorer</a><a href="#live">En direct</a><a href="#how">Comment ça marche</a>
         </nav>
-        <div className="nav-actions"><button className="icon-button" aria-label="Notifications"><Bell size={18}/></button><button className="btn-outline" onClick={() => setShowCreate(true)}>Créer une activité <Plus size={16}/></button><button className="menu-button" onClick={() => setShowMobileMenu(!showMobileMenu)}><Menu/></button></div>
+        <div className="nav-actions"><button className="icon-button" aria-label="Notifications" onClick={()=>setShowNotifications(v=>!v)}><Bell size={18}/></button>{showNotifications && <div className="notification-dropdown">{notifications.length===0 ? <p>Aucune nouvelle activité.</p> : notifications.map((n,i)=><div key={i} className="notification-item">{n}</div>)}</div>}<button className="btn-outline" onClick={() => setShowCreate(true)}>Créer une activité <Plus size={16}/></button><button className="menu-button" onClick={() => setShowMobileMenu(!showMobileMenu)}><Menu/></button></div>
       </header>
       {showMobileMenu && <div className="mobile-menu"><a href="#explore" onClick={()=>setShowMobileMenu(false)}>Explorer</a><a href="#live" onClick={()=>setShowMobileMenu(false)}>En direct</a><button onClick={()=>setShowCreate(true)}>Créer une activité</button></div>}
 
