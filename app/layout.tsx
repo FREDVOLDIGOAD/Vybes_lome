@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VisitorPresenceProvider } from "@/components-visitor-presence";
+import CookieConsent from "@/components-cookie-consent";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,5 +16,24 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr"><body><VisitorPresenceProvider>{children}</VisitorPresenceProvider></body></html>;
+  return (
+    <html lang="fr">
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+        <meta name="theme-color" content="#070b16" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
+        <meta httpEquiv="X-Frame-Options" content="DENY" />
+        <meta httpEquiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+        <meta httpEquiv="Permissions-Policy" content="geolocation=(self)" />
+        <meta httpEquiv="Cache-Control" content="public, max-age=31536000, immutable" />
+      </head>
+      <body>
+        <VisitorPresenceProvider>
+          {children}
+        </VisitorPresenceProvider>
+        <CookieConsent />
+      </body>
+    </html>
+  );
 }

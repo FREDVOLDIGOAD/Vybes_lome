@@ -41,14 +41,20 @@ export default function Home() {
         if (!Array.isArray(data)) throw new Error("Les données d’activités reçues sont invalides.");
         setActivities(data as Activity[]);
       } catch {
-        // Suppression du setToast pour éviter la pop-up bloquante
+        // Silencieux
       } finally {
         setActivitiesLoaded(true);
       }
     }
     syncActivities();
+
+    // Rechargement automatique toutes les 10 secondes pour garder le site en temps réel
+    const interval = setInterval(syncActivities, 10000);
     window.addEventListener("focus", syncActivities);
-    return () => window.removeEventListener("focus", syncActivities);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", syncActivities);
+    };
   }, []);
   function locateMe() { if (!navigator.geolocation) { setGpsMessage("GPS non disponible sur ce navigateur."); return; } setGpsMessage("Recherche de ta position…"); navigator.geolocation.getCurrentPosition(pos => { const coords: [number,number] = [pos.coords.latitude,pos.coords.longitude]; setUserPosition(coords); setGpsMessage("Position GPS détectée · spots autour de toi"); }, () => setGpsMessage("Autorise la localisation dans ton navigateur pour afficher ta position."), { enableHighAccuracy: true, timeout: 10000 }); }
 
@@ -131,9 +137,9 @@ export default function Home() {
 
       <section className="section how-section" id="how"><div className="section-heading"><div><div className="eyebrow">SIMPLE COMME BONJOUR</div><h2>Le bon moment,<br/><span>en trois étapes.</span></h2></div></div><div className="steps"><div className="step"><div className="step-number">01</div><div className="step-icon"><Search/></div><h3>Découvre</h3><p>Explore les activités, les lieux et les rassemblements près de toi ou dans ta ville.</p></div><div className="step"><div className="step-number">02</div><div className="step-icon"><Users/></div><h3>Rejoins</h3><p>Choisis l'ambiance qui te plaît, regarde les infos et confirme ta participation.</p></div><div className="step"><div className="step-number">03</div><div className="step-icon"><Sparkles/></div><h3>Vis le moment</h3><p>Rencontre du monde, partage l'expérience et crée tes propres sorties.</p></div></div></section>
 
-      <footer><a className="brand" href="#"><span className="brand-mark">V</span><span>VYBE<span className="brand-dot">.</span></span></a><p>La ville. L'ambiance. Les gens.</p><div className="footer-links"><a href="#explore">Explorer</a><a href="#how">À propos</a><a href="#">Confidentialité</a><a href="#">Contact</a></div><small>© 2026 VYBE. Lomé, Togo.</small></footer>
+      <footer><a className="brand" href="#"><span className="brand-mark">V</span><span>VYBE<span className="brand-dot">.</span></span></a><p>La ville. L'ambiance. Les gens.</p><div className="footer-links"><a href="#explore">Explorer</a><a href="#how">À propos</a><a href="/confidentialite">Confidentialité</a><a href="/conditions-generales">Conditions générales</a><a href="#contact">Contact</a></div><small>© 2026 VYBE. Lomé, Togo.</small></footer>
 
-      {showCreate && <div className="modal-backdrop" onClick={()=>setShowCreate(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">FAIS BOUGER TA VILLE</div><h2>Créer une activité</h2></div><button className="icon-button" onClick={()=>setShowCreate(false)}><X/></button></div><p className="modal-intro">Les visiteurs n’ont pas besoin de compte. Remplis les infos et ton activité apparaîtra immédiatement sur la carte.</p><form onSubmit={async (e) => {
+      {showCreate && <div className="modal-backdrop" onClick={()=>setShowCreate(false)}><div className="modal create-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow"><span className="pulse-dot"/> FAIS BOUGER TA VILLE</div><h2 id="create-activity-title">Créer une activité</h2></div><button type="button" className="icon-button" aria-label="Fermer" onClick={()=>setShowCreate(false)}><X/></button></div><p className="modal-intro">Aucun compte nécessaire. Remplis les infos et ton activité apparaîtra immédiatement sur la carte.</p><form onSubmit={async (e) => {
   e.preventDefault();
   const formData = new FormData(e.currentTarget);
   const payload = {
@@ -158,9 +164,11 @@ export default function Home() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (!response.ok) throw new Error("Impossible de créer l’activité.");
+    if (!response.ok) {
+      const errData = await response.json();
+      throw new Error(errData.error || "Impossible de créer l’activité.");
+    }
     setShowCreate(false);
-    // Recharger les activités
     const res = await fetch("/api/activities", { cache: "no-store" });
     const data = await res.json();
     if (Array.isArray(data)) setActivities(data);
@@ -170,25 +178,34 @@ export default function Home() {
     setToast(err instanceof Error ? err.message : "Erreur lors de la création.");
     window.setTimeout(() => setToast(""), 3200);
   }
-}} className="admin-form-modal">
-  <label>Nom de l’activité<input name="title" required defaultValue="" maxLength={100}/></label>
-  <label>Description<textarea name="description" rows={3} required defaultValue="" maxLength={1000}/></label>
+}}>
+  <div className="modal-head">
+    <div>
+      <div className="eyebrow"><span className="pulse-dot"/> FAIS BOUGER TA VILLE</div>
+      <h2 id="create-activity-title">Créer une activité</h2>
+    </div>
+    <button type="button" className="icon-button" aria-label="Fermer" onClick={() => setShowCreate(false)}><X/></button>
+  </div>
+  <p className="modal-intro">Aucun compte nécessaire. Remplis les infos et ton activité apparaîtra immédiatement sur la carte.</p>
   <div className="admin-form-grid">
     <label>Catégorie<select name="category" defaultValue="Social"><option>Party</option><option>Détente</option><option>Concert</option><option>Sport</option><option>Social</option><option>Food</option><option>Culture</option><option>Art</option><option>Bien-être</option><option>Éducation</option><option>Famille</option><option>Musique</option><option>Technologie</option><option>Shopping</option></select></label>
     <label>Statut<select name="status" defaultValue="upcoming"><option value="live">En ce moment</option><option value="upcoming">À venir</option></select></label>
-    <label>Lieu<input name="location" required defaultValue="" maxLength={120}/></label>
-    <label>Quartier<input name="neighborhood" required defaultValue="" maxLength={80}/></label>
-    <label>Date / heure<input name="startLabel" required defaultValue="" maxLength={80}/></label>
-    <label>Organisateur<input name="organizer" required defaultValue="" maxLength={60}/></label>
+    <label>Lieu<input name="location" required defaultValue="" maxLength={120} placeholder="Ex: Place de l’Indépendance"/></label>
+    <label>Quartier<input name="neighborhood" required defaultValue="" maxLength={80} placeholder="Ex: Boranko"/></label>
+    <label>Date / heure<input name="startLabel" required defaultValue="" maxLength={80} placeholder="Ex: Samedi 14h-18h"/></label>
+    <label>Organisateur<input name="organizer" required defaultValue="" maxLength={60} placeholder="Ton nom"/></label>
     <label>Ambiance<select name="vibe" defaultValue="Modérée"><option>Calme</option><option>Modérée</option><option>Animée</option><option>Très animée</option></select></label>
     <label>Participants<input name="people" type="number" min="0" step="1" required defaultValue={0}/></label>
     <label>Prix<select name="price" defaultValue="Gratuit"><option>Gratuit</option><option>Payant</option></select></label>
     <label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" required defaultValue={6.1375}/></label>
     <label>Longitude<input name="lng" type="number" step="any" min="-180" max="180" required defaultValue={1.2228}/></label>
-    <button type="button" className="btn-primary full" onClick={locateMe}>📍 Détecter ma position GPS</button>
+    <button type="button" className="btn-primary full gps-detect" onClick={locateMe}><Compass size={15}/> Détecter ma position GPS</button>
   </div>
   <label>URL de l’image<input name="image" type="url" required defaultValue="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1000&q=80" maxLength={500}/></label>
-  <button className="btn-primary full" type="submit">Créer l’activité</button>
+  <div className="create-actions">
+    <button className="btn-outline" type="button" onClick={()=>setShowCreate(false)}>Annuler</button>
+    <button className="btn-primary" type="submit">Créer l’activité</button>
+  </div>
 </form></div></div>}
       {selectedActivity && <ActivityDetailsModal activity={selectedActivity} userPosition={userPosition} onClose={()=>setSelectedActivity(null)}/>}
       {toast && <div className="toast"><span className="toast-check">✓</span>{toast}</div>}
