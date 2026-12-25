@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid);
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid);
+      allow delete: if false;
+    }
+
+    match /activities/{activityId} {
+      allow read: if resource.data.visibility == "public" || signedIn();
+      allow create: if signedIn() && request.resource.data.organizerId == request.auth.uid;
+      allow update: if signedIn() && resource.data.organizerId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.organizerId == request.auth.uid;
+
+      match /participants/{userId} {
+        allow read: if signedIn();
+        allow create, update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /reports/{reportId} {
+        allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+        allow read, update, delete: if false;
+      }
+    }
+
+    match /places/{placeId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /organizations/{orgId} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == resource.data.ownerId;
+    }
+
+    match /notifications/{notificationId} {
+      allow read, update: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create, delete: if false;
+    }
+  }
+}

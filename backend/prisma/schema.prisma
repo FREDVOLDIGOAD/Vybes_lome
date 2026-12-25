@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum AccountRole {
+  CREATOR
+  ADMIN
+}
+
+enum CreatorApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ActivityCategory {
+  PARTY
+  RELAXATION
+  CONCERT
+  SPORT
+  SOCIAL
+  FOOD
+}
+
+enum ActivityStatus {
+  LIVE
+  UPCOMING
+}
+
+enum ActivityVibe {
+  CALM
+  MODERATE
+  LIVELY
+  VERY_LIVELY
+}
+
+enum ActivityPrice {
+  FREE
+  PAID
+}
+
+model User {
+  id             String                 @id @default(cuid())
+  email          String                 @unique
+  passwordHash   String
+  displayName    String
+  role           AccountRole            @default(CREATOR)
+  approvalStatus CreatorApprovalStatus  @default(PENDING)
+  approvedAt     DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  activities     Activity[]
+
+  @@index([approvalStatus, createdAt])
+  @@map("users")
+}
+
+model Activity {
+  id           String           @id @default(cuid())
+  title        String
+  description  String
+  category     ActivityCategory
+  location     String
+  neighborhood String
+  startAt      DateTime?
+  startLabel   String
+  status       ActivityStatus   @default(UPCOMING)
+  vibe         ActivityVibe     @default(MODERATE)
+  people       Int              @default(0)
+  price        ActivityPrice    @default(FREE)
+  image        String
+  organizer    String
+  latitude     Float?
+  longitude    Float?
+  organizerId  String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  owner        User?            @relation(fields: [organizerId], references: [id], onDelete: SetNull)
+  participations Participation[]
+
+  @@index([status, startAt])
+  @@index([category])
+  @@index([organizerId])
+  @@map("activities")
+}
+
+model VisitorSession {
+  tokenHash   String   @id
+  createdAt   DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  @@index([lastSeenAt])
+  @@map("visitor_sessions")
+}
+
+model Participation {
+  id          String   @id @default(cuid())
+  activityId  String
+  visitorHash String
+  createdAt   DateTime @default(now())
+  activity    Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, visitorHash])
+  @@index([activityId])
+  @@map("participations")
+}
+
+model AuthRateLimit {
+  key             String   @id
+  attempts        Int      @default(0)
+  windowStartedAt DateTime @default(now())
+
+  @@index([windowStartedAt])
+  @@map("auth_rate_limits")
+}
