@@ -178,14 +178,6 @@ export default function Home() {
     window.setTimeout(() => setToast(""), 3200);
   }
 }}>
-  <div className="modal-head">
-    <div>
-      <div className="eyebrow"><span className="pulse-dot"/> FAIS BOUGER TA VILLE</div>
-      <h2 id="create-activity-title">Créer une activité</h2>
-    </div>
-    <button type="button" className="icon-button" aria-label="Fermer" onClick={() => setShowCreate(false)}><X/></button>
-  </div>
-  <p className="modal-intro">Aucun compte nécessaire. Remplis les infos et ton activité apparaîtra immédiatement sur la carte.</p>
   <div className="admin-form-grid">
     <label>Nom de l’activité<input name="title" required defaultValue="" maxLength={100} placeholder="Ex: Soirée jazz au bord du lac"/></label>
     <label>Description<textarea name="description" rows={3} required defaultValue="" maxLength={1000} placeholder="Décris l’ambiance, le programme, ce qu’il faut apporter…"/></label>
