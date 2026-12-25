@@ -8,17 +8,6 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
-enum AccountRole {
-  CREATOR
-  ADMIN
-}
-
-enum CreatorApprovalStatus {
-  PENDING
-  APPROVED
-  REJECTED
-}
-
 enum ActivityCategory {
   PARTY
   RELAXATION
@@ -26,6 +15,14 @@ enum ActivityCategory {
   SPORT
   SOCIAL
   FOOD
+  CULTURE
+  ART
+  BIEN_ETRE
+  EDUCATION
+  FAMILLE
+  MUSIQUE
+  TECHNOLOGIE
+  SHOPPING
 }
 
 enum ActivityStatus {
@@ -46,18 +43,14 @@ enum ActivityPrice {
 }
 
 model User {
-  id             String                 @id @default(cuid())
-  email          String                 @unique
-  passwordHash   String
-  displayName    String
-  role           AccountRole            @default(CREATOR)
-  approvalStatus CreatorApprovalStatus  @default(PENDING)
-  approvedAt     DateTime?
-  createdAt      DateTime               @default(now())
-  updatedAt      DateTime               @updatedAt
-  activities     Activity[]
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  displayName  String
+  role         String     @default("ADMIN")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
-  @@index([approvalStatus, createdAt])
   @@map("users")
 }
 
@@ -78,15 +71,12 @@ model Activity {
   organizer    String
   latitude     Float?
   longitude    Float?
-  organizerId  String?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
-  owner        User?            @relation(fields: [organizerId], references: [id], onDelete: SetNull)
   participations Participation[]
 
   @@index([status, startAt])
   @@index([category])
-  @@index([organizerId])
   @@map("activities")
 }
 

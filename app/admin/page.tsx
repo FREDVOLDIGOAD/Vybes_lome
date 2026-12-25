@@ -211,7 +211,7 @@ export default function AdminPage() {
   });
 
   if (authState === "checking") return <main className="admin-disabled"><p>Vérification de la session administrateur…</p></main>;
-  if (authState === "required") return <main className="admin-disabled"><h1>Connexion administrateur</h1><p>Connecte-toi avec le compte administrateur pour ouvrir ce tableau de bord.</p><Link className="btn-primary" href="/connexion">Se connecter</Link><Link className="admin-back-link" href="/">Retour au site</Link></main>;
+  if (authState === "required") return <main className="admin-disabled"><h1>Accès administrateur requis</h1><p>Ce tableau de bord est réservé à l’administration. Connecte-toi avec un compte administrateur pour y accéder.</p><Link className="btn-primary" href="/">Retour au site</Link></main>;
   if (authState === "forbidden") return <main className="admin-disabled"><h1>Accès réservé</h1><p>Ce compte n’a pas les droits d’administration.</p><button className="btn-primary" onClick={logout}>Se déconnecter</button></main>;
   if (authState === "error") return <main className="admin-disabled"><h1>Tableau de bord indisponible</h1><p role="alert">{error}</p><Link className="btn-primary" href="/">Retour au site</Link></main>;
 
@@ -236,12 +236,9 @@ export default function AdminPage() {
             <div><div className="eyebrow">ESPACE DE GESTION</div><h1>Vue d’ensemble</h1><p>Suivez et gérez les activités publiées sur VYBE.</p></div>
             <button className="btn-primary" onClick={()=>openForm()}><Plus size={17}/> Ajouter une activité</button>
           </div>
-          <div className="admin-demo-warning"><b>Administration sécurisée</b><span>Les comptes créateurs sont approuvés ici. Les visiteurs actifs sont actualisés automatiquement.</span></div>
+          <div className="admin-demo-warning"><b>Administration sécurisée</b><span>Gère les activités et suis les visiteurs actifs en temps réel.</span></div>
           {error && <p className="admin-error" role="alert">{error}</p>}
           <section className="admin-panel admin-presence-panel"><div className="admin-panel-heading"><div><h2>Visiteurs en ligne</h2><p>Activité détectée dans les 2 dernières minutes · actualisation toutes les 10 secondes</p></div><span className="admin-presence-count"><i/>{activeVisitors}</span></div></section>
-          <section className="admin-panel admin-approvals-panel"><div className="admin-panel-heading"><div><h2>Demandes créateur</h2><p>Les nouveaux organisateurs doivent être approuvés avant de publier.</p></div><span className="admin-nav-count">{pendingCreators.length} en attente</span></div>
-            {pendingCreators.length ? <div className="admin-creator-requests">{pendingCreators.map(creator=><article key={creator.id}><div><b>{creator.displayName}</b><span>{creator.email}</span><small>Demande du {new Date(creator.createdAt).toLocaleDateString("fr-FR")}</small></div><div><button className="creator-approve" onClick={()=>reviewCreator(creator,"APPROVED")}>Approuver</button><button className="creator-reject" onClick={()=>reviewCreator(creator,"REJECTED")}>Refuser</button></div></article>)}</div> : <p className="admin-empty">Aucune demande en attente.</p>}
-          </section>
           <div className="admin-stat-grid">
             <article className="admin-stat-card"><div className="admin-stat-top"><span>Total activités</span><i className="stat-blue"><ActivityIcon size={18}/></i></div><strong>{activities.length}</strong><small>Activités enregistrées</small></article>
             <article className="admin-stat-card"><div className="admin-stat-top"><span>En direct</span><i className="stat-green"><span className="admin-status-dot"/></i></div><strong>{liveCount}</strong><small>Activités en ce moment</small></article>

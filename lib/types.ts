@@ -1,4 +1,4 @@
-export type ActivityCategory = "Party" | "Détente" | "Concert" | "Sport" | "Social" | "Food";
+export type ActivityCategory = "Party" | "Détente" | "Concert" | "Sport" | "Social" | "Food" | "Culture" | "Art" | "Bien-être" | "Éducation" | "Famille" | "Musique" | "Technologie" | "Shopping";
 
 export type Activity = {
   id: string;

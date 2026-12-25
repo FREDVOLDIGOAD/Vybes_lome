@@ -11,9 +11,10 @@ import {
 } from "lucide-react";
 import type { Activity } from "@/lib/types";
 
-const categories = ["Tout", "Party", "Détente", "Concert", "Sport", "Social", "Food"] as const;
+const categories = ["Tout", "Party", "Détente", "Concert", "Sport", "Social", "Food", "Culture", "Art", "Bien-être", "Éducation", "Famille", "Musique", "Technologie", "Shopping"] as const;
 const categoryEmoji: Record<string, string> = {
-  Tout: "✦", Party: "🎉", Détente: "🌴", Concert: "🎵", Sport: "⚽", Social: "🫂", Food: "🍜"
+  Tout: "✦", Party: "🎉", Détente: "🌴", Concert: "🎵", Sport: "⚽", Social: "🫂", Food: "🍜",
+  Culture: "🏛️", Art: "🎨", "Bien-être": "🧘", Éducation: "📚", Famille: "👨‍👩‍👧‍👦", Musique: "🎶", Technologie: "💻", Shopping: "🛍️"
 };
 
 export default function Home() {
@@ -132,7 +133,63 @@ export default function Home() {
 
       <footer><a className="brand" href="#"><span className="brand-mark">V</span><span>VYBE<span className="brand-dot">.</span></span></a><p>La ville. L'ambiance. Les gens.</p><div className="footer-links"><a href="#explore">Explorer</a><a href="#how">À propos</a><a href="#">Confidentialité</a><a href="#">Contact</a></div><small>© 2026 VYBE. Lomé, Togo.</small></footer>
 
-      {showCreate && <div className="modal-backdrop" onClick={()=>setShowCreate(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">FAIS BOUGER TA VILLE</div><h2>Créer une activité</h2></div><button className="icon-button" onClick={()=>setShowCreate(false)}><X/></button></div><p className="modal-intro">Les visiteurs n’ont pas besoin de compte. Pour publier, crée un compte organisateur qui devra être approuvé par l’administration.</p><Link className="btn-primary full auth-create-link" href="/connexion?mode=register" onClick={()=>setShowCreate(false)}>Demander un compte créateur <ArrowUpRight size={16}/></Link></div></div>}
+      {showCreate && <div className="modal-backdrop" onClick={()=>setShowCreate(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">FAIS BOUGER TA VILLE</div><h2>Créer une activité</h2></div><button className="icon-button" onClick={()=>setShowCreate(false)}><X/></button></div><p className="modal-intro">Les visiteurs n’ont pas besoin de compte. Remplis les infos et ton activité apparaîtra immédiatement sur la carte.</p><form onSubmit={async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.currentTarget);
+  const payload = {
+    title: formData.get("title"),
+    description: formData.get("description"),
+    category: formData.get("category"),
+    location: formData.get("location"),
+    neighborhood: formData.get("neighborhood"),
+    startLabel: formData.get("startLabel"),
+    status: formData.get("status"),
+    vibe: formData.get("vibe"),
+    people: Number(formData.get("people")),
+    price: formData.get("price"),
+    image: formData.get("image"),
+    organizer: formData.get("organizer"),
+    lat: Number(formData.get("lat")),
+    lng: Number(formData.get("lng"))
+  };
+  try {
+    const response = await fetch("/api/creator/activities", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw new Error("Impossible de créer l’activité.");
+    setShowCreate(false);
+    // Recharger les activités
+    const res = await fetch("/api/activities", { cache: "no-store" });
+    const data = await res.json();
+    if (Array.isArray(data)) setActivities(data);
+    setToast("Activité créée avec succès !");
+    window.setTimeout(() => setToast(""), 3200);
+  } catch (err) {
+    setToast(err instanceof Error ? err.message : "Erreur lors de la création.");
+    window.setTimeout(() => setToast(""), 3200);
+  }
+}} className="admin-form-modal">
+  <label>Nom de l’activité<input name="title" required defaultValue="" maxLength={100}/></label>
+  <label>Description<textarea name="description" rows={3} required defaultValue="" maxLength={1000}/></label>
+  <div className="admin-form-grid">
+    <label>Catégorie<select name="category" defaultValue="Social"><option>Party</option><option>Détente</option><option>Concert</option><option>Sport</option><option>Social</option><option>Food</option><option>Culture</option><option>Art</option><option>Bien-être</option><option>Éducation</option><option>Famille</option><option>Musique</option><option>Technologie</option><option>Shopping</option></select></label>
+    <label>Statut<select name="status" defaultValue="upcoming"><option value="live">En ce moment</option><option value="upcoming">À venir</option></select></label>
+    <label>Lieu<input name="location" required defaultValue="" maxLength={120}/></label>
+    <label>Quartier<input name="neighborhood" required defaultValue="" maxLength={80}/></label>
+    <label>Date / heure<input name="startLabel" required defaultValue="" maxLength={80}/></label>
+    <label>Organisateur<input name="organizer" required defaultValue="" maxLength={60}/></label>
+    <label>Ambiance<select name="vibe" defaultValue="Modérée"><option>Calme</option><option>Modérée</option><option>Animée</option><option>Très animée</option></select></label>
+    <label>Participants<input name="people" type="number" min="0" step="1" required defaultValue={0}/></label>
+    <label>Prix<select name="price" defaultValue="Gratuit"><option>Gratuit</option><option>Payant</option></select></label>
+    <label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" required defaultValue={6.1375}/></label>
+    <label>Longitude<input name="lng" type="number" step="any" min="-180" max="180" required defaultValue={1.2228}/></label>
+    <button type="button" className="btn-primary full" onClick={locateMe}>📍 Détecter ma position GPS</button>
+  </div>
+  <label>URL de l’image<input name="image" type="url" required defaultValue="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1000&q=80" maxLength={500}/></label>
+  <button className="btn-primary full" type="submit">Créer l’activité</button>
+</form></div></div>}
       {selectedActivity && <ActivityDetailsModal activity={selectedActivity} userPosition={userPosition} onClose={()=>setSelectedActivity(null)}/>}
       {toast && <div className="toast"><span className="toast-check">✓</span>{toast}</div>}
     </main>

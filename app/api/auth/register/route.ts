@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       select: { id: true }
     });
     return Response.json(
-      { status: "PENDING", message: "Compte créé. Il doit être approuvé par l’administration avant publication." },
+      { status: "READY", message: "Compte créé." },
       { status: 201, headers: { "Set-Cookie": createSessionCookie(user.id) } }
     );
   } catch (error) {

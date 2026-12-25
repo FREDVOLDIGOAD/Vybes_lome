@@ -22,16 +22,12 @@ async function main() {
         email,
         displayName,
         passwordHash: await hashPassword(password),
-        role: "ADMIN",
-        approvalStatus: "APPROVED",
-        approvedAt: new Date()
+        role: "ADMIN"
       },
       update: {
         displayName,
         passwordHash: await hashPassword(password),
-        role: "ADMIN",
-        approvalStatus: "APPROVED",
-        approvedAt: new Date()
+        role: "ADMIN"
       }
     });
     console.log(`Admin account ready: ${email}`);

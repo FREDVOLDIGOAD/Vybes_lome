@@ -14,7 +14,15 @@ const categoryFromDb: Record<DbCategory, Activity["category"]> = {
   CONCERT: "Concert",
   SPORT: "Sport",
   SOCIAL: "Social",
-  FOOD: "Food"
+  FOOD: "Food",
+  CULTURE: "Culture",
+  ART: "Art",
+  BIEN_ETRE: "Bien-être",
+  EDUCATION: "Éducation",
+  FAMILLE: "Famille",
+  MUSIQUE: "Musique",
+  TECHNOLOGIE: "Technologie",
+  SHOPPING: "Shopping"
 };
 const vibeFromDb: Record<DbVibe, Activity["vibe"]> = {
   CALM: "Calme",
@@ -28,7 +36,15 @@ const categoryToDb: Record<Activity["category"], DbCategory> = {
   Concert: "CONCERT",
   Sport: "SPORT",
   Social: "SOCIAL",
-  Food: "FOOD"
+  Food: "FOOD",
+  Culture: "CULTURE",
+  Art: "ART",
+  "Bien-être": "BIEN_ETRE",
+  Éducation: "EDUCATION",
+  Famille: "FAMILLE",
+  Musique: "MUSIQUE",
+  Technologie: "TECHNOLOGIE",
+  Shopping: "SHOPPING"
 };
 const vibeToDb: Record<Activity["vibe"], DbVibe> = {
   Calme: "CALM",

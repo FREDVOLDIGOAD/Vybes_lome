@@ -4,13 +4,21 @@ import type { Activity } from "../../lib/types";
 
 const prisma = new PrismaClient();
 
-const categories: Record<Activity["category"], "PARTY" | "RELAXATION" | "CONCERT" | "SPORT" | "SOCIAL" | "FOOD"> = {
+const categories: Record<Activity["category"], "PARTY" | "RELAXATION" | "CONCERT" | "SPORT" | "SOCIAL" | "FOOD" | "CULTURE" | "ART" | "BIEN_ETRE" | "EDUCATION" | "FAMILLE" | "MUSIQUE" | "TECHNOLOGIE" | "SHOPPING"> = {
   Party: "PARTY",
   "Détente": "RELAXATION",
   Concert: "CONCERT",
   Sport: "SPORT",
   Social: "SOCIAL",
-  Food: "FOOD"
+  Food: "FOOD",
+  Culture: "CULTURE",
+  Art: "ART",
+  "Bien-être": "BIEN_ETRE",
+  Éducation: "EDUCATION",
+  Famille: "FAMILLE",
+  Musique: "MUSIQUE",
+  Technologie: "TECHNOLOGIE",
+  Shopping: "SHOPPING"
 };
 const vibes: Record<Activity["vibe"], "CALM" | "MODERATE" | "LIVELY" | "VERY_LIVELY"> = {
   Calme: "CALM",

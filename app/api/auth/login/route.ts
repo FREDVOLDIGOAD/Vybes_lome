@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     if (!user) await hashPassword(password);
     if (!user || !valid) return Response.json({ error: "Adresse e-mail ou mot de passe incorrect." }, { status: 401 });
     return Response.json(
-      { id: user.id, displayName: user.displayName, role: user.role, approvalStatus: user.approvalStatus },
+      { id: user.id, displayName: user.displayName, role: user.role },
       { headers: { "Set-Cookie": createSessionCookie(user.id) } }
     );
   } catch (error) {
