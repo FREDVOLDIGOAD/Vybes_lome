@@ -187,6 +187,8 @@ export default function Home() {
   </div>
   <p className="modal-intro">Aucun compte nécessaire. Remplis les infos et ton activité apparaîtra immédiatement sur la carte.</p>
   <div className="admin-form-grid">
+    <label>Nom de l’activité<input name="title" required defaultValue="" maxLength={100} placeholder="Ex: Soirée jazz au bord du lac"/></label>
+    <label>Description<textarea name="description" rows={3} required defaultValue="" maxLength={1000} placeholder="Décris l’ambiance, le programme, ce qu’il faut apporter…"/></label>
     <label>Catégorie<select name="category" defaultValue="Social"><option>Party</option><option>Détente</option><option>Concert</option><option>Sport</option><option>Social</option><option>Food</option><option>Culture</option><option>Art</option><option>Bien-être</option><option>Éducation</option><option>Famille</option><option>Musique</option><option>Technologie</option><option>Shopping</option></select></label>
     <label>Statut<select name="status" defaultValue="upcoming"><option value="live">En ce moment</option><option value="upcoming">À venir</option></select></label>
     <label>Lieu<input name="location" required defaultValue="" maxLength={120} placeholder="Ex: Place de l’Indépendance"/></label>
