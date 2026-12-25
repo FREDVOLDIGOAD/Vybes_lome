@@ -57,3 +57,12 @@ footer{border-top:1px solid var(--line);padding:35px 7.5%;display:flex;align-ite
 /* Bandeau de consentement cookies */
 .cookie-banner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1200;width:min(100% - 36px,760px);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;background:#101b2fe8;border:1px solid #2c4262;border-radius:14px;box-shadow:0 20px 50px #0008;backdrop-filter:blur(14px);color:#dce8fa;font-size:11px;line-height:1.5}.cookie-content{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0}.cookie-content svg{color:#65aaff;flex-shrink:0;margin-top:1px}.cookie-content strong{display:block;font-size:12px;color:#eaf2ff}.cookie-content p{color:#8fa3c0;margin:4px 0 0}.cookie-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}.cookie-btn{border:1px solid #2c3e5d;background:transparent;color:#e4ecfa;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:600;transition:.2s}.cookie-btn:hover{background:#1c4a85;border-color:#428cff;color:white}.cookie-btn.ghost{background:#1a2337;color:#a9b8d2;border-color:#334663}.cookie-btn.ghost:hover{border-color:#8f6b6b;color:#ffc2cb}.cookie-link{color:#7eb9ff;font-size:11px;text-decoration:underline;text-underline-offset:2px}.cookie-close{background:transparent;border:0;color:#8b9bb8;display:grid;place-items:center;padding:6px;border-radius:6px}.cookie-close:hover{color:#fff;background:#ffffff10}
 @media(max-width:760px){.cookie-banner{flex-direction:column;align-items:stretch;gap:12px;width:calc(100% - 24px);bottom:10px}.cookie-actions{justify-content:stretch;flex-direction:column-reverse}.cookie-btn{width:100%}.cookie-close{position:absolute;top:8px;right:10px}}
+
+/* Side map desktop layout */
+.explore-layout{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+.explore-layout.with-map{grid-template-columns:1.2fr 0.8fr}
+.explore-map-side{position:relative}
+.side-map-sticky{position:sticky;top:95px}
+.side-map-sticky .vybe-map-wrap{height:540px}
+.side-map-sticky .vybe-map{height:540px !important}
+@media(max-width:1100px){.explore-layout.with-map{grid-template-columns:1fr}}

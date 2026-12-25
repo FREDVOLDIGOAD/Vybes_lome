@@ -129,8 +129,44 @@ export default function Home() {
       <section className="section explore-section" id="explore">
         <div className="section-heading"><div><div className="eyebrow">TON PROCHAIN MOMENT</div><h2>Ça bouge <span>où ?</span></h2><p>Les activités à découvrir autour de Lomé.</p></div><button className="text-link" onClick={()=>{setActiveCategory("Tout");setActiveTab("all");setQuery("");}}>Tout explorer <ArrowUpRight size={16}/></button></div>
         <div className="category-row">{categories.map(c=><button key={c} className={`category-chip ${activeCategory===c?"selected":""}`} onClick={()=>setActiveCategory(c)}><span>{categoryEmoji[c]}</span>{c}</button>)}</div>
-        <div className="map-toolbar"><div><b><MapPin size={16}/> Carte des lieux chauds</b><small>{gpsMessage}</small></div><div className="map-actions"><button onClick={locateMe}><Compass size={15}/> Ma position</button><button className={showMap?"map-toggle-active":""} onClick={()=>setShowMap(!showMap)}>{showMap?"Voir la liste":"Afficher la carte"}</button>        </div></div>{showMap && <HotspotsMap spots={mapSpots} center={userPosition ?? [6.1375,1.2228]} userPosition={userPosition} onSelect={setSelectedActivity}/>}<div className="tabs"><button className={activeTab==="all"?"tab-active":""} onClick={()=>setActiveTab("all")}>Tout</button><button className={activeTab==="live"?"tab-active":""} onClick={()=>setActiveTab("live")}><span className="live-dot"/> En ce moment</button><button className={activeTab==="upcoming"?"tab-active":""} onClick={()=>setActiveTab("upcoming")}><CalendarDays size={15}/> À venir</button><span className="result-count">{filtered.length} activités</span></div>
-        {filtered.length ? <div className="activity-grid">{filtered.map(a=><ActivityCard key={a.id} activity={a} joined={joined.includes(a.id)} onJoin={()=>joinActivity(a.id)} onDetails={()=>setSelectedActivity(a)}/>)}</div> : activitiesLoaded ? <div className="empty"><Sparkles size={28}/><h3>Aucune activité trouvée</h3><p>Change les filtres ou essaie une autre recherche.</p></div> : <div className="empty"><p>Chargement des activités depuis PostgreSQL…</p></div>}
+        <div className="map-toolbar">
+          <div><b><MapPin size={16}/> Explorer Lomé</b><small>{gpsMessage}</small></div>
+          <div className="map-actions">
+            <button onClick={locateMe}><Compass size={15}/> Ma position</button>
+            <button className={showMap?"map-toggle-active":""} onClick={()=>setShowMap(!showMap)}>
+              {showMap ? "Masquer la carte" : "Afficher la carte"}
+            </button>
+          </div>
+        </div>
+
+        <div className={`explore-layout ${showMap ? "with-map" : "no-map"}`}>
+          <div className="explore-content">
+            <div className="tabs">
+              <button className={activeTab==="all"?"tab-active":""} onClick={()=>setActiveTab("all")}>Tout</button>
+              <button className={activeTab==="live"?"tab-active":""} onClick={()=>setActiveTab("live")}><span className="live-dot"/> En ce moment</button>
+              <button className={activeTab==="upcoming"?"tab-active":""} onClick={()=>setActiveTab("upcoming")}><CalendarDays size={15}/> À venir</button>
+              <span className="result-count">{filtered.length} activités</span>
+            </div>
+
+            {filtered.length ? (
+              <div className="activity-grid">
+                {filtered.map(a=><ActivityCard key={a.id} activity={a} joined={joined.includes(a.id)} onJoin={()=>joinActivity(a.id)} onDetails={()=>setSelectedActivity(a)}/>)}
+              </div>
+            ) : activitiesLoaded ? (
+              <div className="empty"><Sparkles size={28}/><h3>Aucune activité trouvée</h3><p>Change les filtres ou essaie une autre recherche.</p></div>
+            ) : (
+              <div className="empty"><p>Chargement des activités depuis PostgreSQL…</p></div>
+            )}
+          </div>
+
+          {showMap && (
+            <aside className="explore-map-side">
+              <div className="side-map-sticky">
+                <HotspotsMap spots={mapSpots} center={userPosition ?? [6.1375,1.2228]} userPosition={userPosition} onSelect={setSelectedActivity}/>
+              </div>
+            </aside>
+          )}
+        </div>
       </section>
 
       <section className="live-banner" id="live"><div className="banner-glow"/><div className="banner-icon"><Flame size={28}/></div><div className="banner-copy"><div className="eyebrow"><span className="pulse-dot"/> LE SPONTANÉ, C'EST ÇA VYBE</div><h2>Une envie. Un lieu. <span>Des gens.</span></h2><p>Tu es déjà quelque part avec tes amis ? Publie ton rassemblement et laisse les autres vous rejoindre.</p></div><button className="btn-primary" onClick={()=>setShowCreate(true)}>Créer un rassemblement <Plus size={17}/></button></section>
