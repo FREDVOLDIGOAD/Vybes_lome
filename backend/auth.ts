@@ -12,6 +12,7 @@ type SessionUser = {
   email: string;
   displayName: string;
   role: string;
+  approvalStatus: string;
 };
 
 declare global {
@@ -82,7 +83,7 @@ export async function getSessionUser(request: Request): Promise<SessionUser | nu
   if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) return null;
   return prisma.user.findUnique({
     where: { id },
-    select: { id: true, email: true, displayName: true, role: true }
+    select: { id: true, email: true, displayName: true, role: true, approvalStatus: true }
   }) as Promise<SessionUser | null>;
 }
 

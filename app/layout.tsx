@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { VisitorPresenceProvider } from "@/components-visitor-presence";
-import CookieConsent from "@/components-cookie-consent";
+import { VisitorPresenceProvider } from "@/components/visitor-presence";
+import CookieConsent from "@/components/cookie-consent";
 import "./globals.css";
 
 export const metadata: Metadata = {

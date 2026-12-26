@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useVisitorPresence } from "@/components-visitor-presence";
+import { useVisitorPresence } from "@/components/visitor-presence";
 import dynamic from "next/dynamic";
-const HotspotsMap = dynamic(() => import("@/components-hotspots-map"), { ssr: false, loading: () => <div className="map-loading">Chargement de la carte interactive…</div> });
+const HotspotsMap = dynamic(() => import("@/components/hotspots-map"), { ssr: false, loading: () => <div className="map-loading">Chargement de la carte interactive…</div> });
 import {
   ArrowUpRight, Bell, CalendarDays, Compass, Flame, MapPin,
   Menu, Plus, Search, Sparkles, Users, X, Zap, Heart, Clock3
