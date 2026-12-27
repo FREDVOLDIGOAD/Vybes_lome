@@ -162,7 +162,7 @@ export default function Home() {
 
       <section className="section explore-section" id="explore">
         <div className="map-toolbar"><div><b><MapPin size={16}/> Carte des lieux chauds</b><small>{gpsMessage}</small></div><div className="map-actions"><button onClick={locateMe}><Compass size={15}/> Ma position</button><button className={showMap?'map-toggle-active':''} onClick={()=>setShowMap(!showMap)}>{showMap?'Masquer la carte':'Afficher la carte'}</button></div></div>
-        {showMap && <HotspotsMap spots={mapSpots} center={userPosition ?? [20,0]} userPosition={userPosition} onSelect={setSelectedActivity}/>}
+        {showMap && <HotspotsMap spots={mapSpots} center={userPosition ?? [6.1375, 1.2228]} userPosition={userPosition} onSelect={setSelectedActivity}/>}
         <div className="tabs"><button className={activeTab==='all'?'tab-active':''} onClick={()=>setActiveTab('all')}>Tout</button><button className={activeTab==='live'?'tab-active':''} onClick={()=>setActiveTab('live')}><span className="live-dot"/> En ce moment</button><button className={activeTab==='upcoming'?'tab-active':''} onClick={()=>setActiveTab('upcoming')}><CalendarDays size={15}/> À venir</button><span className="result-count">{filtered.length} activités</span></div>
         {filtered.length ? <div className="activity-grid">{filtered.map(a=><ActivityCard key={a.id} activity={a} joined={joined.includes(a.id)} onJoin={()=>joinActivity(a.id)} onDetails={()=>setSelectedActivity(a)}/>)}</div> : activitiesLoaded ? <div className="empty"><Sparkles size={28}/><h3>Aucune activité trouvée</h3><p>Change les filtres ou essaie une autre recherche.</p></div> : <div className="empty"><p>Chargement des activités depuis PostgreSQL…</p></div>}
       </section>
