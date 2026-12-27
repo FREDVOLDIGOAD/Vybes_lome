@@ -16,7 +16,7 @@ export async function POST(request: Request, { params }: RouteContext) {
   }
   try {
     const { id } = await params;
-    const activity = await prisma.activity.findUnique({ where: { id }, select: { id: true, people: true } });
+    const activity = await prisma.activity.findUnique({ where: { id }, select: { id: true } });
     if (!activity) return Response.json({ error: "Activité introuvable." }, { status: 404 });
     const { hash, cookie } = await getVisitorHash(request);
     const joined = (body as { joined: boolean }).joined;
@@ -29,9 +29,10 @@ export async function POST(request: Request, { params }: RouteContext) {
       await prisma.participation.deleteMany({ where: { activityId: id, visitorHash: hash } });
     }
     const participantCount = await prisma.participation.count({ where: { activityId: id } });
+    const people = participantCount;
     const headers = new Headers({ "Cache-Control": "no-store" });
     if (cookie) headers.append("Set-Cookie", cookie);
-    return Response.json({ joined, people: activity.people + participantCount }, { headers });
+    return Response.json({ joined, people }, { headers });
   } catch (error) {
     console.error("Could not update activity participation:", error);
     return Response.json({ error: "Impossible d’enregistrer la participation." }, { status: 500 });

@@ -5,12 +5,12 @@ export async function GET(request: Request) {
   try {
     const admin = await requireAdmin(request);
     if (admin instanceof Response) return admin;
-    const pending = await prisma.user.findMany({
-      where: { role: "CREATOR", approvalStatus: "PENDING" },
-      select: { id: true, email: true, displayName: true, createdAt: true },
-      orderBy: { createdAt: "asc" }
+    const creators = await prisma.user.findMany({
+      where: { role: "CREATOR" },
+      select: { id: true, email: true, displayName: true, createdAt: true, approvalStatus: true },
+      orderBy: { createdAt: "desc" }
     });
-    return Response.json(pending, { headers: { "Cache-Control": "no-store" } });
+    return Response.json(creators, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "Accès réservé à l’administration." }, { status: 500 });
   }

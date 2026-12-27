@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "VYBE — La ville. L'ambiance. Les gens.",
-  description: "Découvre où ça bouge à Lomé. Activités, événements et rassemblements spontanés."
+  description: "Découvre où ça bouge au Togo. Activités, événements et rassemblements spontanés."
 };
 
 export const viewport = {

@@ -1,7 +1,7 @@
-import { getSessionUser } from "@/backend/auth";
-import { parseActivityInput, toDatabaseActivity } from "@/backend/activities";
-import { isSameOrigin } from "@/backend/auth";
+import { parseActivityInput, toDatabaseActivity, toPublicActivity } from "@/backend/activities";
+import { getSessionUser, isSameOrigin } from "@/backend/auth";
 import { prisma } from "@/backend/lib/prisma";
+import { listCreatorActivities } from "@/backend/activities";
 
 export async function GET(request: Request) {
   const user = await getSessionUser(request);
@@ -10,11 +10,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "Compte créateur non approuvé." }, { status: 403 });
   }
   try {
-    const activities = await prisma.activity.findMany({
-      where: { organizer: user.displayName },
-      orderBy: { createdAt: "desc" },
-      select: { id: true, title: true, location: true, startLabel: true, people: true }
-    });
+    const activities = await listCreatorActivities(user.displayName);
     return Response.json(activities, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Could not load creator activities:", error);
